@@ -8,16 +8,24 @@ const defaultOrigins = [
 
 const envOrigins = (process.env.CLIENT_URL || "")
   .split(",")
-  .map((origin) => origin.trim())
+  .map((origin) => origin.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 
 const allowedOrigins = [
   ...new Set([...defaultOrigins, ...envOrigins]),
 ];
 
+// Every Vercel deployment gets its own URL; accept all of this account's.
+const vercelDeployment =
+  /^https:\/\/[a-z0-9-]+-bhavy1907-7852s-projects\.vercel\.app$/;
+
 export const corsOptions: CorsOptions = {
   origin: (origin, callback) => {
-    if (!origin || allowedOrigins.includes(origin)) {
+    if (
+      !origin ||
+      allowedOrigins.includes(origin) ||
+      vercelDeployment.test(origin)
+    ) {
       return callback(null, true);
     }
 

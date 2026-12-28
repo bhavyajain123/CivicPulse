@@ -7,7 +7,8 @@ const apiKey = process.env.CLOUDINARY_API_KEY;
 const apiSecret = process.env.CLOUDINARY_API_SECRET;
 
 if (!cloudName || !apiKey || !apiSecret) {
-  throw new Error("Cloudinary environment variables are missing");
+  // Only image uploads need Cloudinary, so the rest of the API can still run.
+  console.error("Cloudinary environment variables are missing. Image uploads will fail.");
 }
 
 cloudinary.config({
