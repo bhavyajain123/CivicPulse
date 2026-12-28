@@ -3,6 +3,8 @@ import {
   type Socket
 } from "socket.io-client";
 
+import { SERVER_URL } from "./api";
+
 import type {
   ServerToClientEvents,
   ClientToServerEvents
@@ -15,7 +17,7 @@ export type CivicSocket = Socket<
 let socket: CivicSocket | null = null;
 let connectedToken: string | null = null;
 const SOCKET_URL =
-  import.meta.env.VITE_SOCKET_URL || "http://localhost:5000";
+  import.meta.env.VITE_SOCKET_URL || SERVER_URL;
 
 export const socketService = {
 

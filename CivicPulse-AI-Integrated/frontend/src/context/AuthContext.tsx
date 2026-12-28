@@ -11,7 +11,7 @@ import {
 import { onIdTokenChanged } from "firebase/auth";
 import { auth } from "../firebase";
 
-import { api } from "../services/api";
+import { api, ApiRequestError } from "../services/api";
 import { authService } from "../services/authService";
 
 type Auth = {
@@ -70,6 +70,8 @@ export function AuthProvider({
           return;
         }
 
+        const savedBefore = authService.get()?.token;
+
         try {
           const token = await firebaseUser.getIdToken();
 
@@ -109,8 +111,17 @@ export function AuthProvider({
             error
           );
 
-       
-          if (active) {
+          // Keep the session when the server is only asleep or unreachable,
+          // or when login/registration has saved a newer session meanwhile.
+          const rejected =
+            error instanceof ApiRequestError &&
+            (error.status === 401 || error.status === 403);
+
+          if (
+            active &&
+            rejected &&
+            authService.get()?.token === savedBefore
+          ) {
             authService.clear();
             setUserState(null);
           }

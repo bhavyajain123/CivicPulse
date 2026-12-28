@@ -22,6 +22,9 @@ import complaintRoutes from "./modules/complaints/complaint.routes";
 
 const app = express();
 
+// Render sits behind a proxy. Without this, all visitors share one rate limit.
+app.set("trust proxy", 1);
+
 app.use(helmet());
 
 app.use(cors(corsOptions));
