@@ -4,6 +4,7 @@ import type { CorsOptions } from "cors";
 const defaultOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
+  "https://civicpulse-frontend-delta.vercel.app",
 ];
 
 const envOrigins = (process.env.CLIENT_URL || "")
