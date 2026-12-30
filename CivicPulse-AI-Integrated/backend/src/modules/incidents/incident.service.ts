@@ -647,16 +647,8 @@ export const getIncidentTimeline = async (
 
   let isAuthorized = false;
 
-  // Citizen: only own incident
-  if (
-    user.role === "citizen" &&
-    incident.reportedBy.toString() === userId
-  ) {
-    isAuthorized = true;
-  }
-
-  // Admin and operator
-  if (user.role === "admin" || user.role === "operator") {
+  // Admin, operator and citizen see every incident
+  if (["admin", "operator", "citizen"].includes(user.role)) {
     isAuthorized = true;
   }
 

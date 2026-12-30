@@ -67,7 +67,7 @@ export const initializeSocket = (
     const assignedRooms = userRooms(socket.data.user);
 
    
-    if (userRole === "admin" || userRole === "operator") {
+    if (["admin", "operator", "citizen"].includes(userRole)) {
       assignedRooms.push(rooms.dashboard);
     }
 

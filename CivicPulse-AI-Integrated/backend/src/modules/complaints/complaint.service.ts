@@ -59,6 +59,7 @@ export const getComplaintById = async (
   if (
     role !== "admin" &&
     role !== "operator" &&
+    role !== "citizen" &&
     ownerId !== userId
   ) {
     throw new Error("You are not authorized to view this complaint");

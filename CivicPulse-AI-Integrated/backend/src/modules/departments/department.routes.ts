@@ -27,7 +27,7 @@ router.get(
 router.post(
   "/",
   protect,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "operator"),
   createDepartmentController
 );
 
@@ -43,7 +43,7 @@ router.get(
 router.patch(
   "/:id",
   protect,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "operator"),
   updateDepartmentController
 );
 

@@ -4,6 +4,7 @@ import {
   RefreshCw,
   Plus,
   ClipboardList,
+  LayoutDashboard,
   MessageSquare,
   AlertTriangle,
   MapPin
@@ -71,6 +72,14 @@ export default function MyComplaints() {
     <RefreshCw size={15} />
     Refresh
   </button>
+
+  <Link
+    to="/dashboard"
+    className="btn btn-secondary"
+  >
+    <LayoutDashboard size={16} />
+    Command center
+  </Link>
 
   <Link
     to="/citizen/complaints/new"
