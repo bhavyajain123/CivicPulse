@@ -146,6 +146,10 @@ export const protect = async (
 };
 
 export const authorizeRoles = (...roles: string[]) => {
+  // Citizens use the same command center as operators. Routes that list only
+  // "admin" (user accounts, deleting records) stay with admins.
+  const allowed = roles.includes("operator") ? [...roles, "citizen"] : roles;
+
   return (
     req: AuthRequest,
     res: Response,
@@ -159,7 +163,7 @@ export const authorizeRoles = (...roles: string[]) => {
       return;
     }
 
-    if (!roles.includes(req.user.role)) {
+    if (!allowed.includes(req.user.role)) {
       res.status(403).json({
         success: false,
         message: "You are not allowed to perform this action"

@@ -46,6 +46,7 @@ export const registerIncidentSocket = (
       let allowed =
         user.role === "admin" ||
         user.role === "operator" ||
+        user.role === "citizen" ||
         incident.reportedBy.toString() === user.userId;
 
       if (!allowed && user.role === "response_team") {

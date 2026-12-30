@@ -149,7 +149,7 @@ export default function Register() {
 
       setUser(savedUser);
 
-      navigate("/citizen/complaints", {
+      navigate("/dashboard", {
         replace: true
       });
 

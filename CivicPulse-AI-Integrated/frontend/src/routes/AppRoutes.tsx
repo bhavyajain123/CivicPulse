@@ -29,7 +29,7 @@ export default function AppRoutes() {
 
         <Route
           element={
-            <ProtectedRoute allowedRoles={["admin", "operator"]} />
+            <ProtectedRoute allowedRoles={["admin", "operator", "citizen"]} />
           }
         >
           <Route
@@ -65,16 +65,15 @@ export default function AppRoutes() {
     path="/citizen/complaints/new"
     element={<CreateComplaint />}
   />
+  <Route
+    path="/citizen/feedback"
+    element={<CitizenFeedback />}
+  />
+  <Route
+    path="/citizen/report-incident"
+    element={<ReportIncident />}
+  />
 </Route>
-<Route
-  path="/citizen/feedback"
-  element={<CitizenFeedback />}
-/>
-<Route
-  path="/citizen/report-incident"
-  element={<ReportIncident />}
-/>
-
         <Route
           path="*"
           element={<Navigate to="/" replace />}

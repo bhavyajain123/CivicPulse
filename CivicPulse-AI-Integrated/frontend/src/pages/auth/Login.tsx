@@ -137,9 +137,7 @@ export default function Login() {
         result.user.role === "response_team" ||
         result.user.role === "officer"
           ? "/officer"
-          : result.user.role === "citizen"
-            ? "/citizen/complaints"
-            : "/dashboard",
+          : "/dashboard",
         { replace: true }
       );
 

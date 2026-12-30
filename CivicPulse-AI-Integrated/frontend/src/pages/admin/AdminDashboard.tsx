@@ -145,6 +145,13 @@ const nav: {group:string;items:{name:Page;icon:any;count?:string}[]}[]=[
 ]},
 {group:'SYSTEM',items:[{name:'Settings',icon:Settings}]}
 ];
+const citizenLinks: [string, string, any][] = [
+  ['My complaints', '/citizen/complaints', ClipboardList],
+  ['File a complaint', '/citizen/complaints/new', Plus],
+  ['Report incident', '/citizen/report-incident', AlertTriangle],
+  ['Give feedback', '/citizen/feedback', MessageSquare],
+  ['Track incidents', '/citizen/live-tracking', MapPin]
+];
 function Badge({children,tone='slate'}:{children:any;tone?:string}){return <span className={`badge ${tone}`}>{children}</span>}
 function Modal({title,close,children}:{title:string;close:()=>void;children:any}){return <div className="overlay" onMouseDown={e=>{if(e.target===e.currentTarget)close()}}><div className="modal"><div className="modal-head"><div><div className="eyebrow">CIVICCONNECT WORKSPACE</div><h2>{title}</h2></div><button className="icon-btn" onClick={close}><X size={18}/></button></div>{children}</div></div>}
 
@@ -545,6 +552,11 @@ const statusMap: Record<
  const pageTitle=page==='Live Operations'?'Live Operations':page;
  const navigate = useNavigate();
 const { user, setUser } = useAuthContext();
+// User accounts (roles, passwords) stay with admins.
+const visibleNav = nav.map(group => ({
+  ...group,
+  items: group.items.filter(item => item.name !== 'Users' || user?.role === 'admin')
+}));
 const refreshDashboardIncidents = useCallback(async () => {
   if (!user?.token) return;
 
@@ -741,7 +753,8 @@ socket.emit(
  return <div className="app-shell">
   <aside className={`sidebar ${sidebar?'show':''} ${sidebarCollapsed?'collapsed':''}`}><div className="brand"><div className="brand-mark"><Siren size={22}/></div><div><b>CivicConnect</b><span>EMERGENCY OPERATIONS</span></div><button className="mobile-close icon-btn" aria-label="Hide sidebar" title="Hide sidebar" onClick={()=>{setSidebar(false);setSidebarCollapsed(true);}}><X size={18}/></button></div>
    <div className="workspace-switch"><div className="city-avatar">NC</div><div><b>New Carthage</b><span>Municipal Command</span></div><ChevronDown size={15}/></div>
-   {nav.map(group=><div className="nav-group" key={group.group}><div className="nav-label">{group.group}</div>{group.items.map(item=><button key={item.name} className={`nav-item ${page===item.name?'active':''}`} onClick={()=>{setPage(item.name);setSidebar(false);}}><item.icon size={17}/><span>{item.name}</span>{item.count&&<small>{incidents.filter(i=>i.status!=='Resolved').length}</small>}</button>)}</div>)}
+   {visibleNav.map(group=><div className="nav-group" key={group.group}><div className="nav-label">{group.group}</div>{group.items.map(item=><button key={item.name} className={`nav-item ${page===item.name?'active':''}`} onClick={()=>{setPage(item.name);setSidebar(false);}}><item.icon size={17}/><span>{item.name}</span>{item.count&&<small>{incidents.filter(i=>i.status!=='Resolved').length}</small>}</button>)}</div>)}
+   {user?.role==='citizen'&&<div className="nav-group"><div className="nav-label">MY REQUESTS</div>{citizenLinks.map(([label,path,Icon])=><button key={path} className="nav-item" onClick={()=>navigate(path)}><Icon size={17}/><span>{label}</span></button>)}</div>}
    <div className="sidebar-bottom"><div className="support-card"><div className="support-icon"><Headphones size={17}/></div><b>Need assistance?</b><p>Our operations support is available 24/7.</p><button onClick={()=>setModal('support')}>Contact support <ChevronRight size={14}/></button></div>
 <div className="user-mini" onClick={() => setModal("profile")}>
   <div className="user-avatar">
@@ -2744,7 +2757,8 @@ const openTeamDetails = async (team: ResponseTeam) => {
   try {
     const [details, users] = await Promise.all([
       teamService.getById(team._id),
-      userService.getAll()
+      // Only admins can list user accounts; the team still opens without it.
+      userService.getAll().catch(() => [] as CivicUser[])
     ]);
 
     setSelectedTeamDetails(details);
@@ -3242,6 +3256,7 @@ function DepartmentsPage({ notify }: any) {
   const { user } = useAuthContext();
 
   const isAdmin = user?.role === "admin";
+  const canEdit = isAdmin || user?.role === "operator" || user?.role === "citizen";
 
   const [departments, setDepartments] = useState<Department[]>([]);
   const [loading, setLoading] = useState(true);
@@ -3367,7 +3382,7 @@ function DepartmentsPage({ notify }: any) {
             <RefreshCw size={15} /> Refresh
           </button>
 
-          {isAdmin && (
+          {canEdit && (
             <button
               className="btn btn-primary"
               onClick={() => {
@@ -3381,7 +3396,7 @@ function DepartmentsPage({ notify }: any) {
         </div>
       </div>
 
-      {formOpen && isAdmin && (
+      {formOpen && canEdit && (
         <form
           className="panel"
           style={{ marginTop: "18px" }}
@@ -3480,7 +3495,7 @@ function DepartmentsPage({ notify }: any) {
                 ID: {department._id}
               </small>
 
-              {isAdmin && (
+              {canEdit && (
                 <div className="modal-actions">
                   <button
                     className="btn btn-secondary"
@@ -3489,12 +3504,14 @@ function DepartmentsPage({ notify }: any) {
                     Edit
                   </button>
 
+                  {isAdmin && (
                   <button
                     className="btn btn-secondary"
                     onClick={() => void handleDelete(department)}
                   >
                     Delete
                   </button>
+                  )}
                 </div>
               )}
             </div>

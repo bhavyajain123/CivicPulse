@@ -32,7 +32,7 @@ const canViewComplaint = async (
   const user = socket.data.user;
 
  
-  if (user.role === "admin" || user.role === "operator") {
+  if (["admin", "operator", "citizen"].includes(user.role)) {
     return true;
   }
 
